@@ -1,0 +1,23 @@
+// One Cloudflare Worker for the whole site, on the free plan.
+// - Files in dist/ (bun run build) are served as static assets: free, unlimited, and they
+//   never run the Worker.
+// - worker/index.ts runs for anything else, which is just /trending.json, and once an hour on
+//   the cron to collect trending searches into KV.
+// - The account and the Worker's secrets come from secrets/, through tools/wrangler.ts.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "search",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./dist" },
+  "routes": [
+    // needs coolsearch.site to be a zone on this Cloudflare account
+    { "pattern": "coolsearch.site", "custom_domain": true },
+    { "pattern": "www.coolsearch.site", "custom_domain": true },
+  ],
+  "triggers": { "crons": ["0 * * * *"] }, // hourly, UTC
+  "kv_namespaces": [{ "binding": "TRENDING", "id": "984c9e511ea84746a40771258d5cfb5a" }],
+  // Workers Logs keeps what the code logs, like the cron's errors. Invocation logs are off: there's
+  // one per request, holding the visitor's headers and rough location.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+}

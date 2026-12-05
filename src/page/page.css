@@ -1,0 +1,439 @@
+/* Page - Styles for the first paint: the title, options, search bar and suggestions. */
+
+:root {
+  color-scheme: light dark;
+  --text: max(0.875rem, 3vmin);
+  --input: max(1rem, var(--text) * 1.2); /* under 1rem, phones zoom in when it's tapped */
+  --stroke: max(2px, 0.2vmin);
+  --title: 16vmin;
+  --gap: 3.5vmin;
+  --bar-height: calc(var(--input) * 2.6 + 2 * var(--stroke));
+  --options-height: calc((var(--text) * 1.85 + 2 * var(--stroke)) * var(--rows, 4) + var(--text) * 1.65);
+  --page: light-dark(#faf9f7, #1c1c1c);
+  --ink: light-dark(#222, #eee);
+  /* grays are see-through black or white, so they suit any background */
+  --muted: light-dark(rgb(0 0 0 / 0.56), rgb(255 255 255 / 0.52));
+  --icon: light-dark(rgb(0 0 0 / 0.455), rgb(255 255 255 / 0.626));
+  --hover: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
+  --title-color: light-dark(rgb(0 0 0 / 0.28), var(--ink));
+  --gear: light-dark(var(--title-color), var(--muted));
+  --bar-fill: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.1));
+  --shadow: 0 0.15em 0.6em light-dark(rgb(0 0 0 / 0.12), transparent);
+  --accent: #3969ca;
+  --brand: light-dark(#d93025, #ff6b5e);
+}
+/* before light-dark() (Safari 17.5): the same see-through grays, in black or white */
+@supports not (color: light-dark(#000, #fff)) {
+  :root {
+    --tone: 0 0 0;
+    --muted: rgb(var(--tone) / 0.56);
+    --icon: rgb(var(--tone) / 0.46);
+    --hover: rgb(var(--tone) / 0.07);
+    --bar-fill: rgb(var(--tone) / 0.05);
+    --brand: #e5483c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --tone: 255 255 255;
+    }
+  }
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--page);
+}
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh; /* before dvh and lvh (iOS 15.4, Chrome 108) */
+  min-height: 100dvh;
+  margin: 0;
+  font-size: var(--text);
+  color: var(--ink);
+}
+/* on what's in the body, so a whole font's em is the text size */
+body > * {
+  font: var(--body-font, 1em var(--body-family, system-ui)), system-ui, sans-serif;
+  line-height: 1.5;
+}
+/* stays put as the page scrolls, as big as the screen with the address bar hidden, so it never jumps. On an iPhone
+   it stops at the edge of Safari's bottom bar, which doesn't draw a fixed layer under itself. */
+[data-background] body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 100vh; /* before lvh (iOS 15.4, Chrome 108) */
+  height: 100lvh;
+  background: var(--background);
+}
+/* a halo in the page color, so text stands out against a background */
+[data-background] body {
+  text-shadow: 0 0 0.8em var(--page);
+}
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+  text-shadow: inherit;
+}
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+/* a ring around an icon button, to hover, focus and tap, that takes no room */
+.circle {
+  position: relative;
+}
+.circle::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  width: var(--circle, 2em);
+  aspect-ratio: 1;
+  border: var(--stroke) solid transparent;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.circle:focus-visible {
+  outline: none;
+}
+.circle:focus-visible::after {
+  border-color: var(--accent);
+}
+
+/* Layouts */
+
+main {
+  position: relative;
+  width: max(100vmin - 2.5rem, 60vw);
+  margin: 0 auto 4vmin;
+  margin-top: max(var(--options-height) - var(--title), 50vh - var(--bar-height) / 2 - var(--gap) - var(--title));
+  margin-top: max(var(--options-height) - var(--title), 50dvh - var(--bar-height) / 2 - var(--gap) - var(--title));
+}
+[data-layout='top'] body:not(.customizing) main {
+  margin-top: 4vmin;
+}
+/* the options open downwards, moving the search bar down with them */
+[data-layout='top'] .options header {
+  height: auto;
+  min-height: var(--title);
+}
+[data-layout='bottom'] body:not(.customizing) {
+  padding-top: calc(max(var(--options-height) - var(--title), 0px) + 4vmin);
+}
+[data-layout='bottom'] body:not(.customizing) main {
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+}
+[data-layout='bottom'] #suggestions {
+  position: static;
+  order: 1;
+  margin: 0 0 0.3em;
+}
+[data-layout='bottom'] #suggestions:not(:empty) {
+  display: flex;
+  flex-direction: column-reverse;
+}
+[data-layout='bottom'] form {
+  order: 2;
+}
+
+/* Title */
+
+/* as tall as the title, so the taller options open upwards without moving the search bar */
+header {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: var(--title);
+  margin-bottom: var(--gap);
+}
+h1 {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  margin: 0;
+  font: inherit;
+}
+#title {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+}
+#title::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+/* #edit and its span stand in for the title while it's edited */
+#word,
+#edit {
+  flex: none;
+  display: flex;
+  font-size: calc(var(--title) * var(--fit, 1));
+  white-space: nowrap;
+}
+/* the default's families come after a custom font's, for when it isn't installed */
+#text,
+#edit > span {
+  font: var(--title-font, bold 1em var(--title-family, Tahoma)), Tahoma, Verdana, sans-serif;
+  line-height: 1;
+  color: var(--title-color);
+  text-shadow: none;
+}
+#label {
+  position: relative;
+  bottom: 0.115em;
+  margin-left: 0.6em;
+  font-size: 1.3em;
+  color: var(--muted);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#label:empty {
+  display: none;
+}
+/* takes no room, so the title stays centered */
+#gear {
+  position: relative;
+  z-index: 1;
+  margin: 0 -1.6em 0 0.4em;
+  color: var(--gear);
+  opacity: 0;
+}
+:where(#title:has(#label:empty)) + #gear {
+  bottom: 0.15em;
+  margin: 0 -1.8em 0 0.6em;
+}
+#gear svg {
+  display: block;
+  width: 1.2em;
+  height: 1.2em;
+}
+@media (hover: hover) {
+  h1:hover #gear {
+    opacity: 1;
+  }
+}
+#title:focus-visible + #gear,
+#gear:focus-visible {
+  opacity: 1;
+}
+#gear:hover,
+#gear:focus-visible {
+  color: var(--ink);
+}
+.options #word {
+  font-size: calc(var(--text) * 1.25);
+}
+.options #text {
+  line-height: 1.2;
+}
+.options h1 {
+  margin-bottom: 0.3em;
+}
+.options #label {
+  display: none;
+}
+.options #gear {
+  bottom: 0;
+  margin: 0 -1.6em 0 0.5em;
+  opacity: 1;
+}
+.options #gear svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+/* a bigger tap target, kept off the options */
+.options #gear::before {
+  content: '';
+  position: absolute;
+  top: -34px;
+  bottom: -6px;
+  left: -26px;
+  right: -26px;
+}
+.customizing #gear,
+.customizing #label {
+  display: none;
+}
+
+/* Options */
+
+#options {
+  display: none;
+  align-self: center;
+  grid-template-columns: repeat(var(--cols, 3), auto);
+  align-items: center;
+  gap: 0.15em 0.1em;
+}
+.options #options {
+  display: grid;
+}
+/* rows share the grid's columns, so searches line up */
+#options div {
+  display: contents;
+}
+#options div > :first-child {
+  grid-column: 1;
+}
+#options button {
+  justify-self: start;
+  padding: 0.1em calc(0.7em - var(--stroke));
+  border: var(--stroke) solid transparent;
+  border-radius: 99em;
+}
+/* closing the options fades the page across, to the search (app/options.js) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.2s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+#options button[aria-pressed='true'] {
+  border-color: currentColor;
+}
+@media (hover: hover) {
+  #options:hover button {
+    color: var(--icon);
+  }
+  #options button:hover {
+    color: var(--ink);
+    border-color: currentColor;
+  }
+  #options div:hover > button:first-child {
+    color: var(--brand);
+  }
+}
+
+/* Search bar */
+
+form {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.3em;
+  padding: 0.2em 0.2em 0.2em 0;
+  font-size: var(--input);
+  border: var(--stroke) solid var(--icon);
+  border-radius: 1.5em;
+}
+form:focus-within {
+  border-color: transparent;
+  background: var(--bar-fill);
+  box-shadow: var(--shadow);
+}
+[data-image] form:focus-within,
+[data-image] #suggestions {
+  -webkit-backdrop-filter: blur(0.6em);
+  backdrop-filter: blur(0.6em);
+}
+textarea {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  overflow: hidden;
+  padding: 0.4em 0 0.4em 0.75em;
+  border: 0;
+  outline: none;
+  line-height: 1.4;
+  background: none;
+}
+form button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.2em;
+  aspect-ratio: 1;
+  border: var(--stroke) solid transparent;
+  border-radius: 50%;
+}
+/* a border in the button color, or in the text color on a button filled with it */
+form button:focus-visible {
+  outline: none;
+  border-color: var(--focus, var(--accent));
+}
+form svg {
+  width: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+#go svg {
+  width: 1.2em;
+}
+#clear {
+  color: var(--icon);
+}
+#clear:hover {
+  color: var(--ink);
+  background: var(--hover);
+}
+#clear:focus-visible {
+  color: var(--ink);
+}
+#go {
+  --focus: currentColor;
+  background: var(--accent);
+  color: var(--accent-ink, #fff);
+}
+#go:hover {
+  filter: brightness(1.1);
+}
+textarea:placeholder-shown ~ #clear {
+  display: none;
+}
+/* with nothing to search for, it's just an icon, except in the settings view, to show its color */
+body:not(.customizing) textarea:placeholder-shown ~ #go {
+  --focus: var(--accent);
+  background: none;
+  color: var(--icon);
+  cursor: default;
+  filter: none;
+}
+
+/* Suggestions */
+
+#suggestions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  margin: 0.3em 0 0;
+  padding: 0.3em 0;
+  list-style: none;
+  font-size: var(--input);
+  line-height: 1.25;
+  background: var(--bar-fill);
+  border-radius: 1em;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+#suggestions:empty {
+  display: none;
+}
+#suggestions li {
+  padding: 0.2em calc(0.75em + var(--stroke));
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+#suggestions li:hover,
+#suggestions li[aria-selected='true'] {
+  background: var(--hover);
+}

@@ -1,0 +1,2 @@
+# Files in src/ that Cloudflare shouldn't serve. Same syntax as .gitignore.
+.DS_Store

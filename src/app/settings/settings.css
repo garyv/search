@@ -1,0 +1,353 @@
+/* Settings view - Added to the page the first time the settings view opens. */
+
+body:not(.customizing) .custom {
+  display: none;
+}
+.customizing #exit-row {
+  display: flex;
+  justify-content: flex-end;
+  padding: 1rem 1.25rem 0;
+}
+#exit {
+  font-weight: 600;
+  color: #fff;
+  background: #d93025;
+}
+.customizing main {
+  margin-top: 1rem;
+}
+.customizing #options {
+  display: none;
+}
+.custom svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Title */
+
+/* takes no room, like the gear, with the buttons' rings side by side */
+.customizing #tools {
+  --circle: max(2em, 44px);
+  position: relative;
+  z-index: 1;
+  bottom: 0.15em;
+  display: flex;
+  gap: calc(var(--circle) - 1.2em);
+  width: 0;
+}
+#tools button {
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  color: var(--gear);
+}
+#tools button:hover,
+#tools button:focus-visible {
+  color: var(--ink);
+}
+#tools button:hover::after {
+  background: var(--hover);
+}
+#pencil {
+  margin-left: max(0.6em, (var(--circle) - 1.2em) / 2);
+}
+#tools svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.editing #title {
+  display: none;
+}
+.editing #tools {
+  visibility: hidden;
+}
+#edit > span {
+  min-width: 0.3em;
+  outline: none;
+  cursor: text;
+}
+.editing h1 {
+  outline: var(--stroke) solid var(--icon);
+  outline-offset: calc(var(--title) * var(--fit, 1) * 0.1);
+  border-radius: 0.5em;
+  cursor: text;
+}
+
+/* Settings rows */
+
+/* wider than the rest, growing with the window, so most URLs fit, and the labels line up with the engines */
+#look,
+#more {
+  position: relative;
+  left: 50%;
+  width: max(100%, 80vw);
+  transform: translateX(-50%);
+}
+#look {
+  margin: 2rem 0;
+}
+#more {
+  margin: 2rem 0 3rem;
+}
+/* the reset button comes right after the control, which only fills the row when it's a text field (it wraps only
+   on a phone, where a row wrapping would make the control as wide as its widest part) */
+.row {
+  display: grid;
+  grid-template:
+    'name control reset'
+    '. below .' / 8em minmax(0, max-content) 2em;
+  align-items: center;
+  column-gap: 0.8em;
+  padding: 0.3em 0;
+}
+.row.text {
+  grid-template-columns: 8em minmax(0, 1fr) 2em;
+}
+.row > :first-child {
+  grid-area: name;
+}
+.control {
+  grid-area: control;
+  display: flex;
+  align-items: center;
+  gap: 0.5em 0.9em;
+}
+.row > .reset {
+  grid-area: reset;
+}
+.row > .error {
+  grid-area: below;
+}
+.custom p {
+  margin: 0.2em 0;
+}
+.note {
+  font-size: 0.9em;
+  color: var(--muted);
+}
+.error {
+  color: var(--brand);
+}
+.error:empty {
+  display: none;
+}
+@media (max-width: 36rem) {
+  .row,
+  .row.text {
+    grid-template:
+      'name reset'
+      'control control'
+      'below below' / minmax(0, 1fr) 2em;
+  }
+  .control {
+    flex-wrap: wrap;
+  }
+}
+
+/* Controls */
+
+.custom input[type='text'] {
+  flex: 1;
+  min-width: 0;
+  font-size: max(1rem, 1em); /* under 1rem, phones zoom in when it's tapped */
+  padding: 0.35em 0.9em;
+  border: var(--stroke) solid var(--icon);
+  border-radius: 99em;
+  background: none;
+}
+.custom input[type='text']:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--bar-fill);
+}
+[data-image] .custom input[type='text']:focus {
+  -webkit-backdrop-filter: blur(0.6em);
+  backdrop-filter: blur(0.6em);
+}
+.custom ::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.custom input[aria-invalid='true'] {
+  border-color: var(--brand);
+}
+.custom input[type='color'] {
+  width: 3.2em;
+  height: 2em;
+  padding: 0.2em;
+  border: var(--stroke) solid var(--icon);
+  border-radius: 99em;
+  background: none;
+  cursor: pointer;
+}
+.custom input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.custom input[type='color']::-webkit-color-swatch {
+  border: 0;
+  border-radius: 99em;
+}
+.custom input[type='color']::-moz-color-swatch {
+  border: 0;
+  border-radius: 99em;
+}
+.custom input[type='checkbox'],
+.custom input[type='radio'],
+.custom input[type='range'] {
+  margin: 0;
+  accent-color: var(--accent);
+}
+.custom input[type='checkbox'],
+.custom input[type='radio'] {
+  width: 1.1em;
+  height: 1.1em;
+}
+.custom input[type='range'] {
+  flex: none;
+  width: 9em;
+}
+.custom label {
+  cursor: pointer;
+}
+[role='radiogroup'] label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+}
+.info,
+.reset,
+.delete {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2em;
+  height: 2em;
+  border: var(--stroke) solid transparent;
+  border-radius: 50%;
+  color: var(--icon);
+}
+.info:hover,
+.reset:hover,
+.delete:enabled:hover {
+  color: var(--ink);
+  background: var(--hover);
+}
+.info:focus-visible,
+.reset:focus-visible,
+.delete:focus-visible {
+  color: var(--ink);
+}
+.info svg {
+  width: 1.3em;
+}
+.reset svg,
+.delete svg {
+  width: 1em;
+}
+.delete:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.pill,
+#exit {
+  --focus: currentColor;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.3em 1em;
+  border: var(--stroke) solid transparent;
+  border-radius: 99em;
+  text-shadow: none;
+}
+.pill {
+  color: var(--accent-ink, #fff);
+  background: var(--accent);
+}
+.pill:hover,
+#exit:hover {
+  filter: brightness(1.1);
+}
+/* like the search bar's buttons */
+:is(.custom input[type='color'], .info, .reset, .delete, .pill, #exit):focus-visible {
+  outline: none;
+  border-color: var(--focus, var(--accent));
+}
+.pill svg {
+  width: 0.9em;
+}
+
+/* Searches */
+
+#searches .heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  margin-top: 1.5rem;
+}
+#searches h2 {
+  margin: 0;
+  font-size: 1.2em;
+}
+.engine {
+  display: grid;
+  grid-template-columns: minmax(0, 20ch) minmax(0, 1fr) 2em;
+  gap: 0.25em 0.5em;
+  align-items: center;
+  margin: 0.4em 0;
+}
+.engine .error {
+  grid-column: 2 / 4;
+}
+.engine.heads {
+  margin-bottom: 0;
+  font-size: 0.9em;
+  color: var(--muted);
+}
+.engine.heads span {
+  padding-left: calc(0.9em + var(--stroke));
+}
+#s-add {
+  margin-top: 0.4em;
+}
+@media (max-width: 36rem) {
+  .engine {
+    grid-template-columns: minmax(0, 1fr) 2em;
+    margin: 0.8em 0;
+  }
+  .engine .url {
+    grid-area: 2 / 1;
+  }
+  .engine .error {
+    grid-area: 3 / 1 / 4 / 3;
+  }
+  .engine.heads {
+    display: none;
+  }
+}
+
+/* settings.json */
+
+#files {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6em;
+  margin-top: 2.5rem;
+}
+#files p,
+#s-result {
+  flex-basis: 100%;
+}
+#about {
+  margin-top: 1.5rem;
+  color: var(--muted);
+}
+#about a {
+  color: var(--ink);
+}

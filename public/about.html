@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>About Search</title>
+<meta name="description" content="Just a search page. That's it.">
+<link rel="canonical" href="https://coolsearch.site/about">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon.svg" type="image/svg+xml" sizes="48x48 96x96 192x192 512x512">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<!-- static, with no scripts, so a custom look from settings doesn't show here; colors are the page's defaults -->
+<style>
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#faf9f7, #1c1c1c);
+  --ink: light-dark(#222, #eee);
+  --muted: light-dark(rgb(0 0 0 / 0.56), rgb(255 255 255 / 0.52));
+  --title-color: light-dark(rgb(0 0 0 / 0.28), var(--ink));
+  --link: light-dark(#3969ca, #8fb0f0);
+}
+@supports not (color: light-dark(#000, #fff)) {
+  :root {
+    --page: #faf9f7;
+    --ink: #222;
+    --muted: rgb(0 0 0 / 0.56);
+    --title-color: rgb(0 0 0 / 0.28);
+    --link: #3969ca;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #1c1c1c;
+      --ink: #eee;
+      --muted: rgb(255 255 255 / 0.52);
+      --title-color: #eee;
+      --link: #8fb0f0;
+    }
+  }
+}
+html {
+  background: var(--page);
+}
+body {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 4rem;
+  font: 1.0625rem/1.6 system-ui, sans-serif;
+  color: var(--ink);
+}
+h1 {
+  margin: 0 0 2rem;
+  font: bold 2.5rem/1 Tahoma, Verdana, sans-serif;
+}
+h1 a {
+  color: var(--title-color);
+  text-decoration: none;
+}
+h2 {
+  margin: 2rem 0 0.4rem;
+  font-size: 1.15em;
+}
+p,
+ul {
+  margin: 0 0 0.8em;
+}
+ul {
+  padding-left: 1.2em;
+}
+li {
+  margin-bottom: 0.4em;
+}
+a {
+  color: var(--link);
+}
+.note {
+  color: var(--muted);
+}
+</style>
+</head>
+<body>
+<h1><a href="/">Search</a></h1>
+<main>
+  <p>Just a search page. That's it.</p>
+
+  <h2>Who made it</h2>
+  <p>Made by <a href="https://github.com/garyv">garyv</a>. The <a href="https://github.com/garyv/search">code is on GitHub</a> under the MIT licence, and that's the place to report a bug.</p>
+
+  <h2>Privacy</h2>
+  <p>This page doesn't collect anything about you. Your settings stay in your browser. Searches go to Google, or the search engine you choose, which receives what you search for. Suggestion lists are downloaded by the first two letters you type. You can turn them off in settings.</p>
+
+  <h2>Credits</h2>
+  <ul>
+    <li>Suggestions use word frequencies from <a href="https://github.com/rspeer/wordfreq">wordfreq</a> by Robyn Speer and Wikipedia page views. The resulting suggestion lists are shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/"><abbr title="Creative Commons Attribution-ShareAlike 4.0">CC BY-SA 4.0</abbr></a>.</li>
+    <li>Trending searches come from Wikipedia page views, through the <a href="https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/">Wikimedia Analytics API</a>, and from Google Trends.</li>
+    <li>Data source: Google Trends (<a href="https://www.google.com/trends">https://www.google.com/trends</a>)</li>
+  </ul>
+</main>
+</body>
+</html>

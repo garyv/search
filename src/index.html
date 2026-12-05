@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Search</title>
+<meta name="description" content="Just a search page. That's it.">
+<link rel="canonical" href="https://coolsearch.site/">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon.svg" type="image/svg+xml" sizes="48x48 96x96 192x192 512x512">
+<!-- the home-screen name comes from <title> -->
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta property="og:title" content="Search">
+<meta property="og:description" content="Just a search page. That's it.">
+<meta property="og:url" content="https://coolsearch.site/">
+<meta property="og:image" content="https://coolsearch.site/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<!-- data-inline puts the file in the page, so the first paint needs nothing else (build/inline.ts) -->
+<link rel="stylesheet" href="./page/page.css" data-inline>
+<script src="./page/settings.js" data-inline></script>
+<script src="./page/look.js" data-inline></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>
+      <button id="title" aria-expanded="false" aria-controls="options">
+        <span id="word"><span id="text">Search</span></span>
+        <span id="label"></span>
+      </button>
+      <button id="gear" class="circle" aria-label="Change search engine" title="Change search engine">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke-width="3.5" stroke-dasharray="3.534"/>
+          <circle cx="12" cy="12" r="5.5" stroke-width="4"/>
+        </svg>
+      </button>
+    </h1>
+    <div id="options"></div>
+  </header>
+  <!-- no field name, so the browser has no past searches to offer; the blank placeholder is for :placeholder-shown -->
+  <form role="search" autocomplete="off">
+    <textarea rows="1" aria-label="Search" placeholder=" " autofocus autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-autocomplete="list" aria-controls="suggestions"></textarea>
+    <button id="clear" type="button" aria-label="Clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button id="go" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+  </form>
+  <ul id="suggestions" role="listbox" aria-label="Suggestions"></ul>
+</main>
+<script src="./page/dom.js" data-inline></script>
+<script src="./page/title.js" data-inline></script>
+<script src="./page/search-box.js" data-inline></script>
+<script type="module" src="./app/main.js"></script>
+</body>
+</html>

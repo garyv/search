@@ -1,0 +1,8 @@
+#!/bin/sh
+# Runs everything before each commit: format, lint and type checks, then the unit and browser tests.
+# GitHub runs only the unit tests (.github/workflows/ci.yml), so this is where the rest is checked.
+# bun install turns it on (the prepare script). To skip it once, git commit --no-verify.
+set -e
+bun run check
+bun run test
+bun run test:browser

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180">
+<!--
+  Home-screen icon - The source of public/apple-touch-icon.png, and of public/icon.svg, which is this
+  without the comment.
+
+  The favicon's magnifying glass, scaled up 9.5 times with thicker lines, in the dice icon's
+  gradient across the glass's own width, so the handle ends in blue. It stays inside the middle
+  80%, since iOS rounds the corners. The background is transparent: iOS shows the icon on the page's
+  light background, or on a gray tile in dark mode, like YouTube's.
+
+  Rendered in Chromium at 4 times the size with a transparent background, then reduced to 180 x 180
+  with Pillow (LANCZOS) and saved as full-color RGBA, about 10 KB. A 256-color palette made the
+  gradient band and checker.
+-->
+<defs>
+  <!-- x1 and x2 are the glass's outer edges: the ring's left side and the handle's round cap -->
+  <linearGradient id="rainbow" gradientUnits="userSpaceOnUse" x1="21.5" y1="0" x2="158.75" y2="0">
+    <stop offset="0" stop-color="#e50000"/>
+    <stop offset="0.25" stop-color="#d9aa0f"/>
+    <stop offset="0.5" stop-color="#08d802"/>
+    <stop offset="1" stop-color="#0100ff"/>
+  </linearGradient>
+</defs>
+<g fill="none" stroke="url(#rainbow)" stroke-width="23" stroke-linecap="round">
+  <circle cx="76" cy="76" r="43"/>
+  <path d="M109.25 109.25 147.25 147.25"/>
+</g>
+</svg>
