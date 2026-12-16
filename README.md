@@ -1,6 +1,18 @@
 # Search
 
-A search start page for coolsearch.site. Type a search, pick where it goes (Google, DuckDuckGo, Brave, YouTube, or your own), and get suggestions as you type. The page loads instantly, with everything the first paint needs inlined into the HTML. Everything about it can be customized from the settings view behind the gear.
+[![The search page](public/preview.png)](https://coolsearch.site)
+
+A search start page at [coolsearch.site](https://coolsearch.site). Type a search, pick where it goes, and get suggestions as you type, including [what's trending](https://coolsearch.site/trending.json). Everything the first paint needs is inlined into the HTML, so the page is ready the moment it loads.
+
+**Pick an engine.** Click the title for Google, DuckDuckGo, Brave and YouTube, with Images and AI searches for each that has them. [coolsearch.site/?engines](https://coolsearch.site/?engines) opens straight to them.
+
+[![The engines](public/preview-engines.png)](https://coolsearch.site/?engines)
+
+**Make it yours.** The gear opens the settings: colors, fonts, a background photo or gradient, the layout, suggestions, and your own engines. [coolsearch.site/?settings](https://coolsearch.site/?settings) opens straight to them.
+
+[![The settings](public/preview-settings.png)](https://coolsearch.site/?settings)
+
+[![A page with its own background and title font](public/preview-theme.png)](https://coolsearch.site/?settings)
 
 It runs as one Cloudflare Worker on the free plan. The built page and suggestion lists are static assets. The Worker only runs to serve `/trending.json` and, once an hour, to collect trending searches into KV.
 
@@ -10,7 +22,7 @@ Run with Bun. The code uses only Node APIs, so it runs on Node 24 too.
 
 | Command                | What it does |
 | ---------------------- | ------------ |
-| `bun run dev`          | Dev server for the page, at http://localhost:5173. Trending searches come from coolsearch.site. |
+| `bun run dev`          | Dev server for the page, at http://localhost:2022. Trending searches come from coolsearch.site. |
 | `bun run build`        | Builds the page and suggestion lists into `dist/`. |
 | `bun run start`        | Builds, then runs the whole site with the Worker at http://localhost:8787, with the Worker's secrets. |
 | `bun run profanity`    | Downloads the profanity list into `secrets/` again. The build does it when the file is missing. |
@@ -19,10 +31,11 @@ Run with Bun. The code uses only Node APIs, so it runs on Node 24 too.
 | `bun run test`         | Unit tests (`node:test`, run by Bun). |
 | `bun run test:browser` | Browser tests against the real build in Chromium (Flashwright). |
 | `bun run deploy`       | Builds and deploys to coolsearch.site, uploading the Worker's secrets. |
+| `bun run deploy:beta`  | The same, to beta.coolsearch.site, from the `beta` branch. |
 
 The first time, run `bun install`, then `bunx playwright install chromium` for the browser tests.
 
-`bun install` also turns on a pre-commit hook (`.githooks/pre-commit`) that runs `check`, `test` and `test:browser` before each commit. `git commit --no-verify` skips it once. GitHub runs only `test`, on pushes to main and on pull requests (`.github/workflows/ci.yml`).
+`bun install` also turns on a pre-commit hook (`.githooks/pre-commit`) that runs `check`, `test` and `test:browser` before each commit. `git commit --no-verify` skips it once. GitHub runs only `test`, on pushes to main and beta and on pull requests (`.github/workflows/ci.yml`).
 
 ## Layout
 

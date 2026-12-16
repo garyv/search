@@ -8,7 +8,7 @@
 // list is above the bar, so up goes into it. Escape puts back what was typed and closes the
 // list, and clicking a suggestion searches for it.
 import { $ } from '@/page/dom.js';
-import { fitSearchBox, searchBox, searchForm } from '@/page/search-box.js';
+import { searchBox, searchButton, searchForm } from '@/page/search-box.js';
 import { defaults, state } from '@/page/settings.js';
 import { onChange } from './state.js';
 import { toNormal, listFile, suggest, tidyQuery, toEntries } from './suggest.js';
@@ -128,9 +128,7 @@ function pick(i) {
   if (i < 0) searchBox.removeAttribute('aria-activedescendant');
   else searchBox.setAttribute('aria-activedescendant', `suggestion-${i}`);
   const value = i < 0 ? typed : shown[i];
-  if (searchBox.value === value) return;
-  searchBox.value = value;
-  fitSearchBox();
+  if (searchBox.value !== value) searchBox.value = value;
 }
 
 function startOver() {
@@ -175,5 +173,5 @@ list.onclick = ({ target }) => {
   const li = target instanceof Element && target.closest('li');
   if (!li) return;
   searchBox.value = shown[[...list.children].indexOf(li)];
-  searchForm.requestSubmit();
+  searchButton.click();
 };

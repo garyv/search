@@ -14,6 +14,7 @@
     "test": "bun test test/unit",
     "test:browser": "bunx --bun playwright test",
     "deploy": "vp build && bun tools/wrangler.ts deploy",
+    "deploy:beta": "vp build && bun tools/wrangler.ts deploy --env beta",
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "devDependencies": {

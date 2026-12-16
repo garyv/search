@@ -147,7 +147,7 @@ main {
   display: flex;
   flex-direction: column-reverse;
 }
-[data-layout='bottom'] form {
+[data-layout='bottom'] #search {
   order: 2;
 }
 
@@ -322,7 +322,7 @@ h1 {
 
 /* Search bar */
 
-form {
+#search {
   display: flex;
   align-items: flex-start;
   gap: 0.3em;
@@ -331,12 +331,12 @@ form {
   border: var(--stroke) solid var(--icon);
   border-radius: 1.5em;
 }
-form:focus-within {
+#search:focus-within {
   border-color: transparent;
   background: var(--bar-fill);
   box-shadow: var(--shadow);
 }
-[data-image] form:focus-within,
+[data-image] #search:focus-within,
 [data-image] #suggestions {
   -webkit-backdrop-filter: blur(0.6em);
   backdrop-filter: blur(0.6em);
@@ -344,6 +344,7 @@ form:focus-within {
 textarea {
   flex: 1;
   min-width: 0;
+  field-sizing: content;
   resize: none;
   overflow: hidden;
   padding: 0.4em 0 0.4em 0.75em;
@@ -352,7 +353,7 @@ textarea {
   line-height: 1.4;
   background: none;
 }
-form button {
+#search button {
   flex: none;
   display: grid;
   place-items: center;
@@ -362,11 +363,11 @@ form button {
   border-radius: 50%;
 }
 /* a border in the button color, or in the text color on a button filled with it */
-form button:focus-visible {
+#search button:focus-visible {
   outline: none;
   border-color: var(--focus, var(--accent));
 }
-form svg {
+#search svg {
   width: 1em;
   fill: none;
   stroke: currentColor;

@@ -10,11 +10,13 @@ type HtmlAttributes<E> = { [K in keyof E as Lowercase<K & string>]?: string | nu
   for?: string;
 };
 type SvgAttributes<E> = { [K in keyof E]?: string } & { class?: string; d?: string };
+type Newer = { input: { switch?: boolean } };
+type NewerAttributes<Tag> = Tag extends keyof Newer ? Newer[Tag] : {};
 
 declare global {
   namespace JSX {
     type Element = string;
-    type IntrinsicElements = { [Tag in keyof Html]: HtmlAttributes<Html[Tag]> } & {
+    type IntrinsicElements = { [Tag in keyof Html]: HtmlAttributes<Html[Tag]> & NewerAttributes<Tag> } & {
       [Tag in keyof Svg]: SvgAttributes<Svg[Tag]>;
     };
   }

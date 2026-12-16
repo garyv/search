@@ -18,6 +18,7 @@ export default defineConfig({
   plugins: [jsx(), inline(), suggestions(), tidy(style), cleanUrls()],
   // there's no Worker locally, so trending searches come from the live site
   server: {
+    port: 2022,
     host: true,
     allowedHosts: ['.local'],
     proxy: { '/trending.json': { target: 'https://coolsearch.site', changeOrigin: true } },

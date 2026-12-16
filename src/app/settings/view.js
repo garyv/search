@@ -5,8 +5,8 @@
 // leaves it.
 //
 // Fields apply as they change, whenever the value can be used. Until it can, the page keeps
-// the last value that could, and once the field loses focus it says why. Emptying a field puts
-// back the default.
+// the last value that could, and once the field is changed and loses focus it says why. Emptying
+// a field puts back the default.
 /** @import { RuledSetting, Settings } from '@/page/types/settings.types.ts' */
 /** @import { FieldKey, KeysOf, ShowIf } from './types/view.types.ts' */
 import { $ } from '@/page/dom.js';
@@ -16,7 +16,7 @@ import { change, commit, onChange } from '@/app/state.js';
 import { hex } from './colors.js';
 import { addEngine, buildEngines, resetEngines } from './engines-editor.js';
 import { downloadSettings, uploadSettings } from './file.js';
-import { exitRow, lookSection, moreSection, titleTools } from './markup.tsx';
+import { exitRow, settingsForm, titleTools } from './markup.tsx';
 import css from './settings.css?raw';
 import { editTitle } from './title-editor.js';
 import { checkSetting } from './validate.js';
@@ -29,10 +29,6 @@ const hasField = (key) => ['color', 'font', 'background'].includes(settingRules[
 const fieldKeys = /** @type {RuledSetting[]} */ (Object.keys(settingRules)).filter(hasField);
 /** the page color a background is put on when there's none yet: the suggested backgrounds all assume a dark page */
 const darkPage = '#1c1c1c';
-/** @type {Map<string, string>} why a field's value can't be saved */
-const errors = new Map();
-/** @type {Set<string>} fields that have lost focus, so their errors show */
-const touched = new Set();
 let built = false;
 
 /** @type {(key: string) => HTMLInputElement} */
@@ -65,7 +61,7 @@ function build() {
   document.head.append($.make('style', { textContent: css }));
   document.body.insertAdjacentHTML('afterbegin', exitRow);
   $('h1').insertAdjacentHTML('beforeend', titleTools);
-  $('#suggestions').insertAdjacentHTML('afterend', lookSection(state.stored) + moreSection);
+  $('#suggestions').insertAdjacentHTML('afterend', settingsForm(state.stored));
 
   addEventListener('popstate', leave);
   onChange(refresh);
@@ -83,10 +79,7 @@ function build() {
       if (key === 'background' && value && !state.settings.pageColor) state.settings.pageColor = darkPage;
       change(key, value);
     };
-    input.onblur = () => {
-      touched.add(key);
-      showError(key, errors.get(key) ?? '');
-    };
+    input.onchange = () => showError(key, input.validationMessage);
   }
   for (const radio of layouts())
     radio.onchange = () => change('layout', /** @type {Settings['layout']} */ (radio.value));
@@ -96,8 +89,7 @@ function build() {
     reset.onclick = () => {
       for (const key of keysOf(reset)) {
         delete state.settings[key];
-        touched.delete(key);
-        if (errors.has(key)) showError(key, '');
+        if (/** @type {string[]} */ (fieldKeys).includes(key)) showError(key, '');
       }
       commit();
     };
@@ -114,26 +106,29 @@ function build() {
     if (!skipped) return report('', ["That isn't a Settings File, so nothing changed."]);
     clearErrors();
     buildEngines();
+    refresh();
     report(skipped.length ? 'Uploaded, except:' : 'Uploaded.', skipped);
   };
 }
 
+// only a form reset forgets which fields were changed. It empties them too, so callers refresh() after.
 function clearErrors() {
-  touched.clear();
+  /** @type {HTMLFormElement} */ ($('#settings')).reset();
   for (const key of fieldKeys) showError(key, '');
 }
 
 /**
+ * says why a field's value can't be saved, once the field is changed and loses focus
  * @param {string} key
  * @param {string} error why the field's value can't be saved, or '' when it can
  */
 function showError(key, error) {
-  if (error) errors.set(key, error);
-  else errors.delete(key);
-  const message = error && touched.has(key) ? `Not saved: ${error}` : '';
+  const input = field(key);
+  input.setCustomValidity(error);
+  const message = input.matches(':user-invalid') ? `Not saved: ${error}` : '';
   const line = document.getElementById(`s-${key}-error`); // color fields have none: they can't be wrong
   if (line) line.textContent = message;
-  field(key).ariaInvalid = message ? 'true' : null;
+  input.ariaInvalid = message ? 'true' : null;
 }
 
 // Shows the settings in the controls, leaving alone a field being typed in or holding something
@@ -149,7 +144,7 @@ function refresh() {
   };
   for (const key of fieldKeys) {
     const input = field(key);
-    if (input !== document.activeElement && !errors.has(key)) input.value = settings[key] ?? inUse[key] ?? '';
+    if (input !== document.activeElement && input.validity.valid) input.value = settings[key] ?? inUse[key] ?? '';
   }
   for (const radio of layouts()) radio.checked = radio.value === (settings.layout ?? defaults.layout);
   const on = settings.suggestions ?? defaults.suggestions;

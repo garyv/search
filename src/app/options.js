@@ -2,7 +2,7 @@
 //
 // The title opens it, and is then just a heading, so focus moves to the engine in use. The gear
 // opens it too, and once it's open, the settings view. Escape or pressing anywhere else fades back
-// to the search box.
+// to the search box. Opening the page as /?engines or /?settings goes straight to that view.
 /** @import { Engines } from '@/page/types/settings.types.ts' */
 import { $ } from '@/page/dom.js';
 import { byEngine, searchLabel, state } from '@/page/settings.js';
@@ -62,10 +62,14 @@ panel.onclick = ({ target }) => {
   commit();
 };
 
-title.onclick = () => {
-  if ($.is('customizing')) return editTitle();
+function openOptions() {
   showOptions(true);
   $('#options [aria-pressed="true"]').focus();
+}
+
+title.onclick = () => {
+  if ($.is('customizing')) return editTitle();
+  openOptions();
 };
 
 gear.onclick = () => {
@@ -83,3 +87,7 @@ addEventListener('keydown', ({ key }) => {
   const within = document.activeElement?.closest('header'); // the title, gear and options
   closeOptions(() => within && title.focus());
 });
+
+const shortcut = new URLSearchParams(location.search);
+if (shortcut.has('engines')) openOptions();
+else if (shortcut.has('settings')) openSettings();

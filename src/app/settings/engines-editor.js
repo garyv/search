@@ -1,8 +1,8 @@
 // Engines editor - A row per engine, with its name, URL and a delete button.
 //
 // A row that can't be saved (no name, a name that's taken, a URL without http or %s) keeps its
-// last good version among the engines, and says why once one of its fields loses focus. The
-// last saved engine can't be deleted.
+// last good version among the engines, and says why once one of its fields is changed and loses
+// focus. The last saved engine can't be deleted.
 /** @import { Draft } from './types/engines-editor.types.ts' */
 import { $ } from '@/page/dom.js';
 import { defaultEngines, state } from '@/page/settings.js';
@@ -37,8 +37,6 @@ export function resetEngines() {
 /** @param {Draft['saved']} saved */
 function makeDraft(saved) {
   const errorId = `s-engine-${nextId++}`;
-  /** @type {Draft['touched']} */
-  const touched = new Set();
   /** @type {(part: 'name' | 'url', label: string, placeholder: string) => HTMLInputElement} */
   const field = (part, label, placeholder) => {
     const input = $.make('input', {
@@ -53,10 +51,7 @@ function makeDraft(saved) {
     input.setAttribute('aria-describedby', errorId);
     input.setAttribute('autocapitalize', 'off');
     input.oninput = saveRows;
-    input.onblur = () => {
-      touched.add(part);
-      saveRows();
-    };
+    input.onchange = saveRows;
     return input;
   };
   const name = field('name', 'Name', 'Name');
@@ -78,7 +73,7 @@ function makeDraft(saved) {
   const error = $.make('p', { className: 'error', id: errorId });
   const row = $.make('div', { className: 'engine' }, name, url, remove, error);
   /** @type {Draft} */
-  const draft = { saved, touched, row, name, url, remove, error };
+  const draft = { saved, row, name, url, remove, error };
   remove.onclick = () => {
     drafts.splice(drafts.indexOf(draft), 1);
     row.remove();
@@ -99,10 +94,11 @@ function saveRows() {
       if (draft.saved?.name === state.active) state.active = name; // renaming the chosen engine keeps it chosen
       draft.saved = { name, url };
     }
-    const shown = /** @type {const} */ (['name', 'url']).find((part) => draft.touched.has(part) && errors[part]);
-    draft.error.textContent = shown ? `Not saved: ${errors[shown]}` : '';
-    draft.name.ariaInvalid = draft.touched.has('name') && errors.name ? 'true' : null;
-    draft.url.ariaInvalid = draft.touched.has('url') && errors.url ? 'true' : null;
+    const parts = /** @type {const} */ (['name', 'url']);
+    for (const part of parts) draft[part].setCustomValidity(errors[part]);
+    const shown = parts.filter((part) => draft[part].matches(':user-invalid'));
+    draft.error.textContent = shown.length ? `Not saved: ${errors[shown[0]]}` : '';
+    for (const part of parts) draft[part].ariaInvalid = shown.includes(part) ? 'true' : null;
   }
   const saved = drafts.filter((draft) => draft.saved);
   for (const draft of drafts) draft.remove.disabled = saved.length === 1 && saved[0] === draft;

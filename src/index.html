@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="text-scale" content="scale">
 <meta name="color-scheme" content="light dark">
 <title>Search</title>
 <meta name="description" content="Just a search page. That's it.">
@@ -40,7 +41,7 @@
     <div id="options"></div>
   </header>
   <!-- no field name, so the browser has no past searches to offer; the blank placeholder is for :placeholder-shown -->
-  <form role="search" autocomplete="off">
+  <form id="search" role="search" autocomplete="off">
     <textarea rows="1" aria-label="Search" placeholder=" " autofocus autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-autocomplete="list" aria-controls="suggestions"></textarea>
     <button id="clear" type="button" aria-label="Clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <button id="go" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>

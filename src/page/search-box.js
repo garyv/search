@@ -1,17 +1,13 @@
-// Search box - Searches with the chosen engine, and grows as the text wraps.
+// Search box - Searches with the chosen engine.
 //
 // It's a textarea so long searches wrap, but Enter searches rather than starting a new line.
 // It all works before the app loads; the app adds suggestions.
 import { $ } from './dom.js';
 import { state } from './settings.js';
 
-export const searchForm = /** @type {HTMLFormElement} */ ($('form'));
+export const searchForm = /** @type {HTMLFormElement} */ ($('#search'));
 export const searchBox = /** @type {HTMLTextAreaElement} */ ($('textarea'));
-
-export function fitSearchBox() {
-  searchBox.style.height = 'auto';
-  searchBox.style.height = searchBox.scrollHeight + 'px';
-}
+export const searchButton = $('#go');
 
 searchForm.onsubmit = (/** @type {SubmitEvent} */ event) => {
   event.preventDefault();
@@ -24,15 +20,10 @@ searchForm.onsubmit = (/** @type {SubmitEvent} */ event) => {
 searchBox.onkeydown = (/** @type {KeyboardEvent} */ event) => {
   if (event.key !== 'Enter' || event.isComposing) return;
   event.preventDefault();
-  searchForm.requestSubmit();
+  searchButton.click();
 };
-
-searchBox.oninput = fitSearchBox;
-addEventListener('resize', fitSearchBox);
-addEventListener('pageshow', fitSearchBox); // also when coming back to a search the browser kept
 
 $('#clear').onclick = () => {
   searchBox.value = '';
-  fitSearchBox();
   searchBox.focus();
 };

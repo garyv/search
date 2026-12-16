@@ -52,6 +52,24 @@ test.describe('settings', () => {
     await expect(page.getByText('Not saved: not an image URL or a CSS background')).toBeVisible();
   });
 
+  test('forgets a value it could NOT save when the settings view opens again', async ({ page }) => {
+    await page.goto('/');
+    await openSettings(page);
+    const background = page.getByLabel('Background', { exact: true });
+    const error = page.getByText('Not saved: not an image URL or a CSS background');
+    await background.fill('nonsense');
+    await background.blur();
+    await expect(error).toBeVisible();
+    await page.getByRole('button', { name: 'Exit settings' }).click();
+    await openSettings(page);
+    await expect(background).toHaveValue('');
+    await expect(error).toBeHidden();
+    await background.fill('nonsense again');
+    await expect(error).toBeHidden(); // not until the field is left, as the first time
+    await background.blur();
+    await expect(error).toBeVisible();
+  });
+
   test('every suggested background is accepted', async ({ page }) => {
     await page.goto('/');
     await openSettings(page);
@@ -138,6 +156,14 @@ test.describe('settings', () => {
     await page.getByRole('button', { name: 'Exit settings' }).click();
     await openOptions(page);
     await expect(searchOption(page, 'Wiki')).toBeVisible();
+  });
+
+  test('/?settings opens the settings view', async ({ page }) => {
+    await page.goto('/?settings');
+    await expect(page.getByRole('button', { name: 'Exit settings' })).toBeFocused();
+    await page.getByRole('button', { name: 'Exit settings' }).click();
+    await expect(searchBox(page)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Exit settings' })).toBeHidden();
   });
 
   test('Back leaves the settings view', async ({ page }) => {

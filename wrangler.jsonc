@@ -20,4 +20,14 @@
   // Workers Logs keeps what the code logs, like the cron's errors. Invocation logs are off: there's
   // one per request, holding the visitor's headers and rough location.
   "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+  "env": {
+    // bun run deploy:beta - a second Worker, search-beta, at beta.coolsearch.site. It reads the same
+    // KV as the live site but has no cron, so only the live site writes trending searches.
+    "beta": {
+      "name": "search-beta",
+      "routes": [{ "pattern": "beta.coolsearch.site", "custom_domain": true }],
+      "triggers": { "crons": [] },
+      "kv_namespaces": [{ "binding": "TRENDING", "id": "984c9e511ea84746a40771258d5cfb5a" }],
+    },
+  },
 }

@@ -9,6 +9,17 @@ test.describe('search', () => {
     await expect(page).toHaveURL('https://www.google.com/search?udm=14&q=cheap%20flights');
   });
 
+  test('Enter searches in a browser without requestSubmit (Safari before 16)', async ({ page }) => {
+    await page.addInitScript(() => {
+      // @ts-expect-error removing what old Safari lacks
+      delete HTMLFormElement.prototype.requestSubmit;
+    });
+    await page.goto('/');
+    await searchBox(page).fill('cheap flights');
+    await searchBox(page).press('Enter');
+    await expect(page).toHaveURL('https://www.google.com/search?udm=14&q=cheap%20flights');
+  });
+
   test('does NOT leave the page for an empty search', async ({ page }) => {
     await page.goto('/');
     await searchBox(page).fill('   ');
@@ -62,6 +73,13 @@ test.describe('search', () => {
     await expect(searchOption(page, 'Google')).toBeVisible();
   });
 
+  test('/?engines opens the options, ready to pick with the keyboard', async ({ page }) => {
+    await page.goto('/?engines');
+    await expect(searchOption(page, 'Google')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(searchOption(page, 'Google')).toBeHidden();
+  });
+
   test('remembers the chosen search across visits', async ({ page }) => {
     await page.goto('/');
     await openOptions(page);
@@ -103,6 +121,29 @@ test.describe('search', () => {
     await expect(label(page)).toHaveText('Images');
     await expect(searchOption(page, 'Brave', 'Images')).toHaveAttribute('aria-pressed', 'true');
     expect(outside.requested('/legacy.js')).toBe(1);
+  });
+
+  test('a browser without field-sizing gets legacy.js, and the search box still grows', async ({ page, outside }) => {
+    // like Safari before 26.2
+    await page.addInitScript(() => {
+      const supports = CSS.supports.bind(CSS) as (...args: string[]) => boolean;
+      CSS.supports = (...args: string[]) => args[0] !== 'field-sizing' && supports(...args);
+      addEventListener('DOMContentLoaded', () =>
+        document.head.append(
+          Object.assign(document.createElement('style'), {
+            textContent: 'textarea { field-sizing: fixed !important }',
+          }),
+        ),
+      );
+    });
+    await page.goto('/');
+    await expect(page.locator('#options button').first()).toBeAttached(); // the app waits for legacy.js
+    expect(outside.requested('/legacy.js')).toBe(1);
+    const oneLine = (await searchBox(page).boundingBox())?.height ?? 0;
+    await searchBox(page).fill('a long search that keeps going '.repeat(8));
+    expect((await searchBox(page).boundingBox())?.height).toBeGreaterThan(oneLine * 1.5);
+    await page.getByRole('button', { name: 'Clear' }).click(); // empties the box from a script
+    expect((await searchBox(page).boundingBox())?.height).toBe(oneLine);
   });
 
   test('a current browser does NOT fetch legacy.js', async ({ page, outside }) => {

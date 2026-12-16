@@ -46,15 +46,23 @@ const fonts = [
 
 const moreEngines: [name: string, url: string][] = [
   ['Amazon', 'https://www.amazon.com/s?k=%s'],
-  ['Bing', 'https://www.bing.com/search?q=%s+-ai'], // -ai leaves out the AI answers
+  ['Archive.org', 'https://archive.org/search?query=%s'],
+  ['Bing', 'https://www.bing.com/search?q=-ai+%s'], // -ai leaves out the AI answers
   ['Bing Images', 'https://www.bing.com/images/search?q=%s'],
   ['Bing AI', 'https://www.bing.com/copilotsearch?q=%s'],
   ['ChatGPT', 'https://chatgpt.com/?q=%s'],
   ['Claude', 'https://claude.ai/new?q=%s'],
   ['GitHub', 'https://github.com/search?q=%s'],
+  ['Google Maps', 'https://www.google.com/maps/search/%s'],
+  ['Google Scholar', 'https://scholar.google.com/scholar?q=%s'],
+  ['MDN', 'https://developer.mozilla.org/en-US/search?q=%s'],
+  ['Onion', 'https://theonion.com/?s=%s'],
+  ['OpenLibrary', 'https://openlibrary.org/search?q=%s'],
+  ['PubMed', 'https://pubmed.ncbi.nlm.nih.gov/?term=%s'],
   ['Reddit', 'https://www.reddit.com/search/?q=%s'],
   ['Wikipedia', 'https://en.wikipedia.org/wiki/Special:Search?search=%s'],
   ['Wikipedia Simple', 'https://simple.wikipedia.org/wiki/Special:Search?search=%s'],
+  ['WolframAlpha', 'https://www.wolframalpha.com/input?i=%s'],
   ['Yahoo', 'https://search.yahoo.com/search?p=%s'],
   ['Yahoo Images', 'https://images.search.yahoo.com/search/images?p=%s'],
   ['Yahoo AI', 'https://search.yahoo.com/scout/chat?q=%s'],
@@ -206,7 +214,7 @@ export const moreSection = (
     <div class="row">
       <label for="s-suggestions">Suggestions</label>
       <span class="control">
-        <input type="checkbox" id="s-suggestions" />
+        <input type="checkbox" id="s-suggestions" switch />
         <label for="s-count">How many</label>
         <input
           type="range"
@@ -251,4 +259,11 @@ export const moreSection = (
       </p>
     </div>
   </section>
+);
+
+export const settingsForm = (stored: boolean) => (
+  <form class="custom" id="settings">
+    {lookSection(stored)}
+    {moreSection}
+  </form>
 );

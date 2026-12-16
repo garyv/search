@@ -3,7 +3,7 @@ name: CI
 # Unit tests only: the pre-commit hook (.githooks/pre-commit) runs the checks and browser tests.
 on:
   push:
-    branches: [main]
+    branches: [main, beta]
   pull_request:
 
 concurrency:

@@ -13,7 +13,8 @@ import { defaultEngines, defaults, firstSearch, saveSettings, state } from '@/pa
 import { showTitle } from '@/page/title.js';
 
 const legacy = '/legacy.js';
-if (!Map.groupBy) {
+// a browser missing a widely available baseline feature gets the fills for it
+if (!Map.groupBy || !CSS.supports('field-sizing', 'content')) {
   await import(/* @vite-ignore */ legacy);
   applyLook();
 }

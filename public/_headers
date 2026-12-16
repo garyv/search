@@ -14,6 +14,6 @@
 /icon.svg
   Cache-Control: public, max-age=86400
 
-# no other site can put a page in a frame (clickjacking)
 /*
-  Content-Security-Policy: frame-ancestors 'none'
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'
+  Cross-Origin-Opener-Policy: same-origin

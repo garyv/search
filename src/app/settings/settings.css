@@ -173,7 +173,7 @@ body:not(.customizing) .custom {
   color: var(--muted);
   opacity: 1;
 }
-.custom input[aria-invalid='true'] {
+.custom input:user-invalid {
   border-color: var(--brand);
 }
 .custom input[type='color'] {
